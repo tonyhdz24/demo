@@ -1,0 +1,17 @@
+# Node modules
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Build output (we rebuild inside Docker)
+dist/
+build/
+
+# Env files
+.env
+*.local
+
+# IDE/editor
+.vscode/
+.idea/
+*.swp
