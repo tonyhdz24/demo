@@ -1,0 +1,8 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "echo 'Building frontend placeholder...'",
+    "test": "echo 'Running frontend tests placeholder...'"
+  }
+}
