@@ -61,10 +61,10 @@ docker compose up
 docker compose down
 ```
 
-- Backend runs at [http://localhost:8000](http://localhost:8000)  
-- Frontend runs at [http://localhost:3000](http://localhost:3000)
-
----
+- Frontend (React/Vite + Nginx) → <http://localhost:3000>
+- Backend (FastAPI + Uvicorn) → <http://localhost:8000>
+  - Health check: {"message": "Backend is running!"}
+  - Docs: <http://localhost:8000/docs>
 
 ## ✅ Continuous Integration
 
@@ -80,11 +80,46 @@ Check results in the **Actions** tab on GitHub.
 ## 📂 Project Structure
 
 ``` text
-Backend/                    # Python backend code
-Frontend/                   # TypeScript frontend code
+backend/                    # FastAPI backend
+  └── main.py               # Entry point
+  └── requirements.txt      # Backend dependencies
+frontend/                   # React + Vite frontend
+  └── src/                  # Frontend source code
+  └── pages/Dashboard.tsx   # Dashboard stub page
 build.sh                    # Build backend + frontend
 test.sh                     # Run tests
 clean.sh                    # Remove artifacts
-docker-compose.yml
+docker-compose.yml          # Docker services
 .github/workflows/ci.yml    # GitHub Actions workflow
+
 ```
+
+## 🔑 Environment Variables
+
+This project uses a .env file at the root. Example:
+
+- Backend settings
+  - PYTHONUNBUFFERED=1
+
+- Fedora / RHEL (SELinux fix for volume mounts)
+  - SELINUX_FIX=:Z
+
+By default, SELINUX_FIX can be left empty. Fedora users with SELinux should set SELINUX_FIX=:Z so volume mounts work correctly.
+
+## 🌐 Development Notes
+
+Frontend routing is set up using React Router.
+
+/ → Landing page
+
+/dashboard → Dashboard stub
+
+Backend currently has a health check route (/).
+
+Future work:
+
+Add authentication & user roles
+
+Connect frontend dashboard to backend APIs
+
+Expand CI tests to cover integration
