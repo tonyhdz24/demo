@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
+import NewProject from "./pages/NewProject";
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
       <Routes>
         <Route path="/" element={<h1>Landing Page Placeholder</h1>} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard/new-project" element={<NewProject />} />
       </Routes>
     </BrowserRouter>
   );
