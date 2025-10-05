@@ -4,7 +4,7 @@
   --surface: #ffffff; /* card/panel background */
   --muted: #6b7280; /* subtle text */
   --text: #0f172a; /* Primary text */
-  --accent: hsl(118, 94%, 38%); /* Premium accent color */
+  --accent: hsl(204, 82%, 58%); /* Premium accent color */
   --soft-border: rgba(15, 23, 42, 0.06);
   --card-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
   /* Typography */
