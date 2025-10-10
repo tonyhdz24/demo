@@ -1,0 +1,26 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+venv/
+.mypy_cache/
+.pytest_cache/
+
+# === Docker ===
+*.pid
+*.log
+*.tar
+Dockerfile~
+.dockerignore
+
+# === Environment ===
+.env
+.env.*
+!.env.example
+
+# === Editors ===
+.vscode/
+.idea/
+
+# === OS ===
+.DS_Store
+Thumbs.db
