@@ -25,3 +25,8 @@ Dockerfile~
 .DS_Store
 Thumbs.db
 .env
+
+# === TXT ===
+backend/backend_schema_model_roadmap.txt
+
+backend/backend_schema_model_roadmap.txt
