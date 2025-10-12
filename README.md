@@ -25,6 +25,14 @@ This will:
 - Create a Python virtual environment and install backend dependencies
 - Install frontend dependencies and build the production bundle
 
+## 🧠 Activating the Backend Environment
+
+After the build completes, activate your local Python environment for development:
+
+```bash
+source backend/venv/bin/activate
+```
+
 ### Run Tests
 
 ```bash

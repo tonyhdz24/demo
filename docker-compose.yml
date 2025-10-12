@@ -4,7 +4,7 @@ services:
     container_name: fa25_16proof-db
     restart: unless-stopped
     env_file:
-      - ./.env
+      - ./backend/.env
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -26,7 +26,6 @@ services:
       db:
         condition: service_healthy
     env_file:
-      - ./.env
       - ./backend/.env
     environment:
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
