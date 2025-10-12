@@ -106,6 +106,20 @@ This project uses a .env file at the root. Example:
 
 By default, SELINUX_FIX can be left empty. Fedora users with SELinux should set SELINUX_FIX=:Z so volume mounts work correctly.
 
+## 🗄️ Local Database Setup (PostgreSQL via Docker)
+
+Each team member will run their own local Postgres instance using Docker Compose. This ensures everyone has an isolated environment with the same configuration.
+
+1. Prerequisites
+
+Docker and Docker Compose installed
+
+.env file present in the project root (not committed to GitHub)
+
+2. Create your .env file
+
+Copy the example file and fill in your own credentials:
+
 ## 🌐 Development Notes
 
 Frontend routing is set up using React Router.
