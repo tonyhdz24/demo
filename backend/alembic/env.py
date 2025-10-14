@@ -3,10 +3,11 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 import os
 from dotenv import load_dotenv
+from pathlib import Path
 
 # --- Load environment variables ---
-load_dotenv()  # Looks for .env in current directory or parent dirs
-
+env_path = Path(__file__).resolve().parents[2] / ".env"
+load_dotenv(env_path)
 # --- Alembic Config ---
 config = context.config
 
