@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import ProjectsList from "../components/ProjectsList";
 import "./Dashboard.css";
 
 export default function Dashboard() {
@@ -13,9 +14,8 @@ export default function Dashboard() {
 
       <main className="dashboard-main">
         <div className="panel">
-          <p>
-            Welcome to the dashboard. This will be the main hub created for shop users!
-          </p>
+          <h2>Current Projects</h2>
+          <ProjectsList />
         </div>
       </main>
     </div>
