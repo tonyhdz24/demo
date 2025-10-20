@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from typing import Optional
 from uuid import UUID
 from datetime import datetime
-from app.models.role_enum import FileTypeEnum
+from app.models.order_file import FileType
 
 
 class OrderFileBase(BaseModel):
@@ -10,7 +10,7 @@ class OrderFileBase(BaseModel):
     uploaded_by: UUID
     file_url: str
     version_number: int
-    file_type: FileTypeEnum
+    file_type: FileType
     notes: Optional[str] = None
 
 

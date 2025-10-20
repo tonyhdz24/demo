@@ -3,13 +3,13 @@ from pydantic import BaseModel, EmailStr
 from typing import Optional
 from uuid import UUID
 from datetime import datetime
-from app.models.role_enum import RoleEnum
+from app.models.user import UserRole
 
 
 class UserBase(BaseModel):
     email: EmailStr
     full_name: str
-    role: RoleEnum
+    role: UserRole
     shopify_customer_id: Optional[str] = None
 
 
