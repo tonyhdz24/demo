@@ -1,1 +1,0 @@
-# Common success/error responses
