@@ -128,6 +128,8 @@ Docker and Docker Compose installed
 
 Copy the example file and fill in your own credentials:
 
+```bash
+cp .env.example .env
 ## 🌐 Development Notes
 
 Frontend routing is set up using React Router.
