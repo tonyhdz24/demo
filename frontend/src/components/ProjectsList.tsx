@@ -1,3 +1,4 @@
+import { useState, createContext, useContext, type ReactNode } from 'react';
 import { useNavigate } from "react-router-dom";
 import "./ProjectsList.css";
 
@@ -5,19 +6,86 @@ interface Project {
     id: string;
     title: string;
     description: string;
+    clientName: string;
     status: 'active' | 'pending' | 'completed';
+    createdAt: string;
 
+}
+
+
+interface ProjectsContextType {
+    projects: Project[];
+    addProject: (project: Omit<Project, 'id' | 'status' | 'createdAt'>) => void;
+}
+
+const ProjectsContext = createContext<ProjectsContextType | undefined>(undefined);
+
+export function ProjectsProvider({ children }: { children: ReactNode }) {
+    const [projects, setProjects] = useState<Project[]>([
+
+        {
+            id: '1',
+            title: 'Project Alpha',
+            description: 'A project about building a new feature.',
+            clientName: 'Client A',
+            status: 'active',
+            createdAt: new Date().toISOString(),
+        },
+        {
+            id: '2',
+            title: 'Project Beta',
+            description: 'A project about improving performance.',
+            clientName: 'Client B',
+            status: 'pending',
+            createdAt: new Date().toISOString(),
+        },
+        {
+            id: '3',
+            title: 'Project Gamma',
+            description: 'A project about redesigning the user interface.',
+            clientName: 'Client C',
+            status: 'completed',
+            createdAt: new Date().toISOString(),
+        }
+    ]);
+
+    const addProject = (newProject: Omit<Project, 'id' | 'status' | 'createdAt'>) => {
+        const project: Project = {
+            ...newProject,
+            id: crypto.randomUUID(),
+            status: 'active',
+            createdAt: new Date().toISOString(),
+        };
+        setProjects([project, ...projects]);
+    };
+
+    return (
+        <ProjectsContext.Provider value={{ projects, addProject}}>
+            {children}
+        </ProjectsContext.Provider>
+    );
+}
+
+//Hook for projects context
+export function useProjects() {
+    const context = useContext(ProjectsContext);
+    if (!context) {
+        throw new Error('useProjects must be used within a ProjectsProvider');
+    }
+    return context;
 }
 
 export default function ProjectsList() {
     const navigate = useNavigate();
+    const { projects } = useProjects();
 
-    const projects: Project[] = [   //This is just mock data for testing will fill this with real api data later
-        { id: '1', title: 'Project Alpha', description: 'Description for Project Alpha', status: 'active' },
-        { id: '2', title: 'Project Beta', description: 'Description for Project Beta', status: 'pending' },
-        { id: '3', title: 'Project Gamma', description: 'Description for Project Gamma', status: 'completed' },
-    ];
-
+    if (projects.length === 0) {
+        return (
+            <div className="empty-state">
+                <p>No projects yet. Create a project to get started!</p>
+            </div>
+        )
+    }
     return (
         <div className="projects-list">
             {projects.map((project) => (

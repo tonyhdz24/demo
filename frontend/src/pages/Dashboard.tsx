@@ -1,23 +1,41 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useProjects } from "../components/ProjectsList";
+import CreateProjectModal from "../components/CreateProjectModal";
 import ProjectsList from "../components/ProjectsList";
 import "./Dashboard.css";
 
 export default function Dashboard() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { addProject } = useProjects();
+
+  const handleCreateProject = (newProject: { title: string; description: string; clientName: string }) => {
+    addProject(newProject);
+    setIsModalOpen(false);
+  };
   return (
     <div className="dashboard-root">
       <header className="dashboard-header">
         <h1 className="dashboard-title">Employee Dashboard</h1>
-        <Link to="/dashboard/new-project" className="dashboard-cta">
-        Create New Project 
-        </Link>
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className="dashboard-cta"
+          >
+            Create New Project
+          </button>
       </header>
-
       <main className="dashboard-main">
         <div className="panel">
           <h2>Current Projects</h2>
           <ProjectsList />
         </div>
       </main>
+
+      {isModalOpen && (
+        <CreateProjectModal
+          onClose={() => setIsModalOpen(false)}
+          onSubmit={handleCreateProject}
+        />
+      )}
     </div>
   );
 }
