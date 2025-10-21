@@ -1,34 +1,49 @@
 import React, { useState } from "react";
 import { Eye, EyeOff, Lock, Mail, User, ShieldCheck } from "lucide-react";
+import "./../index.css";
 
-export default function EngravenAuth() {
-  const [isLogin, setIsLogin] = useState(true);
-  const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({
+interface FormData {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+interface FormErrors {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+}
+
+export default function Login() {
+  const [isLogin, setIsLogin] = useState<boolean>(true);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
-  const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const validateEmail = (email: any) => {
+  const validateEmail = (email: string): boolean => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(email);
   };
 
-  const validatePassword = (password:any) => {
+  const validatePassword = (password: string): boolean => {
     return password.length >= 8;
   };
 
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
-    if (errors[name]) {
+    if (errors[name as keyof FormErrors]) {
       setErrors((prev) => ({
         ...prev,
         [name]: "",
@@ -36,8 +51,8 @@ export default function EngravenAuth() {
     }
   };
 
-  const handleSubmit = async () => {
-    const newErrors = {};
+  const handleSubmit = async (): Promise<void> => {
+    const newErrors: FormErrors = {};
 
     if (!isLogin && !formData.name.trim()) {
       newErrors.name = "Name is required";
@@ -81,7 +96,7 @@ export default function EngravenAuth() {
     }, 1500);
   };
 
-  const toggleMode = () => {
+  const toggleMode = (): void => {
     setIsLogin(!isLogin);
     setErrors({});
     setFormData({
@@ -92,7 +107,7 @@ export default function EngravenAuth() {
     });
   };
 
-  const handleKeyPress = (e) => {
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>): void => {
     if (e.key === "Enter") {
       handleSubmit();
     }
