@@ -1,5 +1,6 @@
-:root {
+@import "tailwindcss";
 
+:root {
   --bg: #ffffff; /* page background white */
   --surface: #ffffff; /* card/panel background */
   --muted: #6b7280; /* subtle text */
@@ -16,7 +17,6 @@
   color-scheme: light;
   color: var(--text);
   background-color: var(--bg);
-  
 }
 
 /* Body Styling */
