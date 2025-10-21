@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import NewProject from "./pages/NewProject";
 import ProjectPage, { ProjectsProvider } from "./components/ProjectsList";
-import ProjectPage from "./components/ProjectsList";
 import Login from "./pages/Login";
 import "./App.css";
 
