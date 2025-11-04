@@ -12,6 +12,7 @@ def create_job(db: Session, job_data: JobCreate) -> Job:
         order_number=job_data.order_number,
         status=job_data.status,
         locked=job_data.locked,
+        company=job_data.company,
         created_by_id=job_data.created_by,
         assigned_to_id=job_data.assigned_to,
     )

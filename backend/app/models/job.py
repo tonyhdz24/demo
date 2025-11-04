@@ -18,11 +18,11 @@ from app.database import Base
 
 
 class JobStatus(enum.Enum):
-    DRAFT = "draft"
-    REVIEWED = "reviewed"
-    MODIFIED = "modified"
-    APPROVED = "approved"
-    FULFILLED = "fulfilled"
+    DRAFT = "DRAFT"
+    REVIEWED = "REVIEWED"
+    MODIFIED = "MODIFIED"
+    APPROVED = "APPROVED"
+    FULFILLED = "FULFILLED"
 
 
 class Job(Base):
@@ -38,6 +38,8 @@ class Job(Base):
     )
 
     locked = Column(Boolean, default=False)
+
+    company = Column(String, nullable=True)
 
     created_by_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
     assigned_to_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))

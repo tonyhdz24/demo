@@ -52,6 +52,7 @@ def upgrade() -> None:
     sa.Column('order_number', sa.String(), nullable=False),
     sa.Column('status', sa.Enum('DRAFT', 'REVIEWED', 'MODIFIED', 'APPROVED', 'FULFILLED', name='jobstatus_enum'), nullable=False),
     sa.Column('locked', sa.Boolean(), nullable=True),
+    sa.Column('company', sa.String(), nullable=True),
     sa.Column('created_by_id', sa.UUID(), nullable=True),
     sa.Column('assigned_to_id', sa.UUID(), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
