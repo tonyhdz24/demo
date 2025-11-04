@@ -16,6 +16,7 @@ interface Project {
 interface ProjectsContextType {
     projects: Project[];
     addProject: (project: Omit<Project, 'id' | 'status' | 'createdAt'>) => void;
+    getProjectById: (id: string) => Project | undefined; 
 }
 
 const ProjectsContext = createContext<ProjectsContextType | undefined>(undefined);
@@ -59,8 +60,12 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
         setProjects([project, ...projects]);
     };
 
+    const getProjectById = (id: string) => {
+        return projects.find(p => p.id === id);
+    };
+
     return (
-        <ProjectsContext.Provider value={{ projects, addProject}}>
+        <ProjectsContext.Provider value={{ projects, addProject, getProjectById }}>
             {children}
         </ProjectsContext.Provider>
     );
@@ -92,7 +97,7 @@ export default function ProjectsList() {
                 <button
                     key={project.id}
                     className="project-card"
-                    onClick={() => navigate(`/projects/${project.id}`)}
+                    onClick={() => navigate(`/project/${project.id}`)}
                 >
                     <h3>{project.title}</h3>
                     <p>{project.description}</p>
