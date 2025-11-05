@@ -10,7 +10,7 @@ export const auditLogsApi = {
     entity_type: string;
     entity_id: string;
     user_id?: string;
-    changes?: any;
+    changes?: Record<string, unknown>;
   }) => (await api.post('/audit-logs/', logData)).data,
   delete: async (logId: string) => {
     await api.delete(`/audit-logs/${logId}`);
