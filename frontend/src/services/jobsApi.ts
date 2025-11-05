@@ -1,4 +1,5 @@
 import { api } from './axiosConfig';
+import type { JobUpdate } from '../types/job';
 
 export const jobsApi = {
   getAll: async () => (await api.get('/jobs/')).data,
@@ -11,7 +12,7 @@ export const jobsApi = {
     created_by: string | null;
     assigned_to: string | null;
   }) => (await api.post('/jobs/', jobData)).data,
-  update: async (jobId: string, jobData: any) =>
+  update: async (jobId: string, jobData: JobUpdate) =>
     (await api.put(`/jobs/${jobId}`, jobData)).data,
   delete: async (jobId: string) => {
     await api.delete(`/jobs/${jobId}`);
