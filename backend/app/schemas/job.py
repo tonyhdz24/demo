@@ -6,21 +6,22 @@ from enum import Enum
 
 
 class JobStatus(str, Enum):
-    DRAFT = "draft"
-    REVIEWED = "reviewed"
-    MODIFIED = "modified"
-    APPROVED = "approved"
-    FULFILLED = "fulfilled"
+    DRAFT = "DRAFT"
+    REVIEWED = "REVIEWED"
+    MODIFIED = "MODIFIED"
+    APPROVED = "APPROVED"
+    FULFILLED = "FULFILLED"
 
 
 class JobBase(BaseModel):
     order_number: str
     status: JobStatus
     locked: bool = False
+    company: Optional[str] = None
 
 
 class JobCreate(JobBase):
-    created_by: UUID
+    created_by: Optional[UUID] = None
     assigned_to: Optional[UUID] = None
 
 
@@ -33,6 +34,7 @@ class JobUpdate(BaseModel):
 
 class JobRead(JobBase):
     id: UUID
+    company: Optional[str] 
     created_at: datetime
     updated_at: Optional[datetime]
 

@@ -12,7 +12,7 @@ from app.database import get_db
 from app.crud import user as user_crud
 
 
-# router = APIRouter()
+router = APIRouter()
 
 # @router.get("/ping")
 # async def ping():
