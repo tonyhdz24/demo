@@ -17,7 +17,7 @@ interface Project {
 
 interface ProjectsContextType {
   projects: Project[];
-  addProject: (project: Omit<Project, 'id' | 'status' | 'created_at'>) => void;
+  addProject: (project: Omit<Project, 'id' | 'status' | 'created_at'>) => Promise<Project | null>;
   getProjectById: (id: string) => Project | undefined;
   loading: boolean;
   error: string | null;
@@ -63,7 +63,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const addProject = async (newProject: Omit<Project, 'id' | 'status' | 'created_at'>) => {
+  const addProject = async (newProject: Omit<Project, 'id' | 'status' | 'created_at'>): Promise<Project | null> => {
     try {
       const createdProject = await jobsApi.create({
         order_number: newProject.title,
@@ -88,9 +88,11 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       };
 
       setProjects([frontendProject, ...projects]);
+      return frontendProject;
     } catch (err) {
       console.error('Failed to create project:', err);
       alert('Failed to create project');
+      return null;
     }
   };
 
