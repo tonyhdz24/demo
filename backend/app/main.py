@@ -4,19 +4,20 @@ from app.api import router as api_router
 
 app = FastAPI(title="FA25-16Proof Backend")
 
+origins = [
+    "http://localhost:5173",   # Vite dev
+    "http://127.0.0.1:5173",
+    "http://localhost:10482",  # Docker frontend
+    "http://127.0.0.1:10482",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",  # Vite default port
-        "http://localhost:3000",  
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],  # Allows all methods (GET, POST, PUT, DELETE, etc.)
-    allow_headers=["*"],  # Allows all headers
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
-
 
 app.include_router(api_router)
 

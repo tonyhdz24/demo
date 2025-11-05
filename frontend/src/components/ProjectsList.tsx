@@ -1,6 +1,6 @@
 import { useState, createContext, useContext, type ReactNode, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
-import { jobsAPI } from '../services/api';
+import { jobsApi } from '../services/jobsApi';
 import "./ProjectsList.css";
 
 interface Project {
@@ -38,7 +38,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const fetchProjects = async () => {
     try {
       setLoading(true);
-      const data = await jobsAPI.getAll();
+      const data = await jobsApi.getAll();
       
       // Transform backend data to frontend format
       const transformedProjects = data.map((job: any) => ({
@@ -65,7 +65,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 
   const addProject = async (newProject: Omit<Project, 'id' | 'status' | 'created_at'>) => {
     try {
-      const createdProject = await jobsAPI.create({
+      const createdProject = await jobsApi.create({
         order_number: newProject.title,
         status: "DRAFT",
         locked: newProject.locked,

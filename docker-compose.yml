@@ -1,4 +1,5 @@
 services:
+  # === PostgreSQL Database ===
   db:
     image: postgres:16
     container_name: fa25_16proof-db
@@ -10,7 +11,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -19,6 +20,7 @@ services:
       timeout: 3s
       retries: 10
 
+  # === FastAPI Backend ===
   backend:
     build: ./backend
     container_name: fa25_16proof-backend
@@ -27,20 +29,28 @@ services:
         condition: service_healthy
     env_file:
       - ./.env
-    environment:
-      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     ports:
-      - "8000:8000"
+      - "${BACKEND_PORT:-8000}:8000"
     command: >
       uvicorn app.main:app --host 0.0.0.0 --port 8000
+    # Optionally mount your backend for hot reloads in development:
+    # volumes:
+    #   - ./backend:/app/backend
 
+  # === React Frontend ===
   frontend:
     build: ./frontend
     container_name: fa25_16proof-frontend
     depends_on:
       - backend
+    env_file:
+      - ./.env
     ports:
-      - "3000:80"
+      - "${FRONTEND_PORT:-3000}:80"
+    # Optionally mount your frontend for live updates:
+    # volumes:
+    #   - ./frontend:/app/frontend
 
+# === Persistent Data Volume ===
 volumes:
   pgdata:
