@@ -7,12 +7,17 @@ export default function ProjectPage() {
   const navigate = useNavigate();
   const { getProjectById } = useProjects();
 
+  // Get project data from backend as job object
   const projectData = getProjectById(id || '');
   
-  const [comments, setComments] = useState([
-    { id: 1, author: projectData?.clientName || "Customer", text: "Could we make the logo a bit larger?", timestamp: "2025-10-22 10:30 AM", isCustomer: true },
-    { id: 2, author: "Shop", text: "Absolutely! I'll adjust the size and send an update.", timestamp: "2025-10-22 11:15 AM", isCustomer: false }
-  ]);
+  // Comments state - starts empty
+  const [comments, setComments] = useState<Array<{
+    id: number;
+    author: string;
+    text: string;
+    timestamp: string;
+    isCustomer: boolean;
+  }>>([]);
   
   const [newComment, setNewComment] = useState("");
   
@@ -31,6 +36,7 @@ export default function ProjectPage() {
     setNewComment("");
   };
 
+  // Show "not found" if project doesn't exist
   if (!projectData) {
     return (
       <div className="min-h-screen bg-gray-50 p-6 flex items-center justify-center">
@@ -66,20 +72,24 @@ export default function ProjectPage() {
               Share Link
             </button>
             <button className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
-              Lock Project
+              {projectData.locked ? 'Unlock Project' : 'Lock Project'}
             </button>
           </div>
         </div>
         
-        <h1 className="text-3xl font-bold text-gray-900 mt-4">{projectData.title}</h1>
-        <p className="text-gray-500">Project #{projectData.id}</p>
+        {/* Title = order_number from backend */}
+        <h1 className="text-3xl font-bold text-gray-900 mt-4">
+          {projectData.order_number || projectData.title || 'Untitled Project'}
+        </h1>
+        <p className="text-gray-500">Project ID: {projectData.id}</p>
       </div>
 
       {/* Main Content Grid */}
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Left Column - Image (takes 2 columns on large screens) */}
+        {/* Left Column - Image Preview and Details */}
         <div className="lg:col-span-2 space-y-6">
+          
           {/* Image Preview */}
           <div className="bg-white rounded-lg shadow-md p-6">
             <h2 className="text-lg font-semibold mb-4 text-gray-900">Design Preview</h2>
@@ -88,32 +98,83 @@ export default function ProjectPage() {
             </div>
           </div>
 
-          {/* Project Details/Notes */}
+          {/* Project Details */}
           <div className="bg-white rounded-lg shadow-md p-6">
             <h2 className="text-lg font-semibold mb-4 text-gray-900">Project Details</h2>
             <div className="space-y-3">
-              <div className="flex items-start">
-                <span className="font-medium text-gray-600 w-32">Customer:</span>
-                <span className="text-gray-900">{projectData.clientName}</span>
-              </div>
+              
+              {/* Company/Customer */}
+              {projectData.company && (
+                <div className="flex items-start">
+                  <span className="font-medium text-gray-600 w-32">Customer:</span>
+                  <span className="text-gray-900">{projectData.company}</span>
+                </div>
+              )}
+              
+              {/* Status */}
               <div className="flex items-start">
                 <span className="font-medium text-gray-600 w-32">Status:</span>
                 <span className={`inline-block px-3 py-1 rounded-full text-sm ${
-                  projectData.status === 'active' ? 'bg-green-100 text-green-800' :
-                  projectData.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                  projectData.status === 'DRAFT' ? 'bg-gray-100 text-gray-800' :
+                  projectData.status === 'REVIEWED' ? 'bg-blue-100 text-blue-800' :
+                  projectData.status === 'MODIFIED' ? 'bg-yellow-100 text-yellow-800' :
+                  projectData.status === 'APPROVED' ? 'bg-green-100 text-green-800' :
+                  projectData.status === 'FULFILLED' ? 'bg-purple-100 text-purple-800' :
                   'bg-gray-100 text-gray-800'
                 }`}>
                   {projectData.status}
                 </span>
               </div>
+              
+              {/* Locked Status */}
+              <div className="flex items-start">
+                <span className="font-medium text-gray-600 w-32">Locked:</span>
+                <span className="text-gray-900">
+                  {projectData.locked ? (
+                    <span className="text-red-600 font-medium">🔒 Yes</span>
+                  ) : (
+                    <span className="text-green-600">🔓 No</span>
+                  )}
+                </span>
+              </div>
+              
+              {/* Created Date */}
               <div className="flex items-start">
                 <span className="font-medium text-gray-600 w-32">Created:</span>
-                <span className="text-gray-900">{new Date(projectData.createdAt).toLocaleDateString()}</span>
+                <span className="text-gray-900">
+                  {new Date(projectData.created_at).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </span>
               </div>
-              <div className="flex items-start pt-2">
-                <span className="font-medium text-gray-600 w-32">Description:</span>
-                <p className="text-gray-900 flex-1">{projectData.description}</p>
-              </div>
+              
+              {/* Updated Date */}
+              {projectData.updated_at && (
+                <div className="flex items-start">
+                  <span className="font-medium text-gray-600 w-32">Last Updated:</span>
+                  <span className="text-gray-900">
+                    {new Date(projectData.updated_at).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </span>
+                </div>
+              )}
+
+              {/* Description (if it exists in your data) */}
+              {projectData.description && (
+                <div className="flex items-start pt-2">
+                  <span className="font-medium text-gray-600 w-32">Description:</span>
+                  <p className="text-gray-900 flex-1">{projectData.description}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

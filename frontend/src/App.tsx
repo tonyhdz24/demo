@@ -20,7 +20,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/dashboard/new-project" element={<NewProject />} />
-        <Route path="/project/:id" element={<ProjectPage />} />
+        <Route path="/projects/:id" element={<ProjectPage />} />
       </Routes>
       </ProjectsProvider>
     </BrowserRouter>

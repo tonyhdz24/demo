@@ -8,10 +8,23 @@ export default function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { addProject } = useProjects();
 
-  const handleCreateProject = (newProject: { title: string; description: string; clientName: string }) => {
-    addProject(newProject);
+  const handleCreateProject = (newProject: { 
+    title: string; 
+    description: string; 
+    company: string;
+  }) => {
+    // Transform the data to match addProject
+    addProject({
+      title: newProject.title,
+      order_number: newProject.title,  
+      description: newProject.description,
+      company: newProject.company,
+      locked: false,  
+      updated_at: undefined,  
+    });
     setIsModalOpen(false);
   };
+
   return (
     <div className="dashboard-root">
       <header className="dashboard-header">
@@ -19,9 +32,9 @@ export default function Dashboard() {
         <button
           onClick={() => setIsModalOpen(true)}
           className="dashboard-cta"
-          >
-            Create New Project
-          </button>
+        >
+          Create New Project
+        </button>
       </header>
       <main className="dashboard-main">
         <div className="panel">
