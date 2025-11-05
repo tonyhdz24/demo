@@ -1,4 +1,5 @@
 import { api } from './axiosConfig';
+import type { OrderFileUpdate } from '../types/orderFile';
 
 export const orderFilesApi = {
   getAll: async () => (await api.get('/order-files/')).data,
@@ -10,7 +11,7 @@ export const orderFilesApi = {
     file_path: string;
     file_type?: string;
   }) => (await api.post('/order-files/', fileData)).data,
-  update: async (fileId: string, fileData: any) =>
+  update: async (fileId: string, fileData: OrderFileUpdate) =>
     (await api.put(`/order-files/${fileId}`, fileData)).data,
   delete: async (fileId: string) => {
     await api.delete(`/order-files/${fileId}`);
