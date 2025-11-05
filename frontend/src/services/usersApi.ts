@@ -11,7 +11,12 @@ export const usersApi = {
     full_name?: string;
     role?: string;
   }) => (await api.post('/users/', userData)).data,
-  update: async (userId: string, userData: any) =>
+  update: async (userId: string, userData: {
+    email: string;
+    full_name: string;
+    role: 'admin' | 'design' | 'fulfillment' | 'client';
+    shopify_customer_id?: string;
+  }) =>
     (await api.put(`/users/${userId}`, userData)).data,
   delete: async (userId: string) => {
     await api.delete(`/users/${userId}`);
