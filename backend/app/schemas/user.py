@@ -1,4 +1,3 @@
-# User schemas
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 from uuid import UUID
@@ -20,7 +19,8 @@ class UserCreate(UserBase):
 class UserRead(UserBase):
     id: UUID
     created_at: datetime
-    updated_at: datetime
+    updated_at: Optional[datetime]
+    is_active: bool = True
 
     class Config:
         orm_mode = True

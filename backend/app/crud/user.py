@@ -1,4 +1,3 @@
-# DB ops for User
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from uuid import UUID
@@ -6,10 +5,10 @@ from fastapi import HTTPException, status
 
 from app.models.user import User, UserRole
 from app.schemas.user import UserCreate, UserBase
-from app.core.security import get_password_hash  # assumes your teammate will handle this
+from app.core.security import get_password_hash
 
 
-# --- Create ---
+# --- Create / Signup ---
 def create_user(db: Session, user_data: UserCreate) -> User:
     existing_user = db.query(User).filter(User.email == user_data.email).first()
     if existing_user:
@@ -23,10 +22,9 @@ def create_user(db: Session, user_data: UserCreate) -> User:
         email=user_data.email,
         full_name=user_data.full_name,
         hashed_password=hashed_pw,
-        role=user_data.role,
+        role=user_data.role or UserRole.CLIENT,
         shopify_customer_id=user_data.shopify_customer_id,
     )
-
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -57,12 +55,10 @@ def update_user(db: Session, user_id: UUID, user_data: UserBase) -> Optional[Use
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         return None
-
     user.email = user_data.email
     user.full_name = user_data.full_name
     user.role = user_data.role
     user.shopify_customer_id = user_data.shopify_customer_id
-
     db.commit()
     db.refresh(user)
     return user
