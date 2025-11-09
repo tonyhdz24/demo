@@ -143,7 +143,6 @@ docker compose --env-file .env up -d --build
 docker compose logs -f backend
 ```
 
-
 ## Summary
 
 | Service  | Port | Purpose           | Environment  |
@@ -153,11 +152,10 @@ docker compose logs -f backend
 | Frontend | 3000 | React (Vite) App  | Local        |
 | N8N      | —    | Remote Automation | Shared (AWS) |
 
-
 ---
 
 ## ⚠️ Additional Info
 
 - All **Alembic upgrades for production** must be run by Sterling on AWS.  
 - Developers should only run local migrations if testing schema changes.  
-- Remote systems (n8n, AWS RDS, production backends) are **not part of local testing**.  
+- Remote systems (n8n, AWS RDS, production backends) are **not part of local testing**.

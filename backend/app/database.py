@@ -7,17 +7,31 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 # --- Load environment variables from project root ---
-load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+load_dotenv()
+# --- Load environment variables from project root ---
+load_dotenv()
 
-# --- Build DATABASE_URL if not provided directly ---
-DATABASE_URL = os.getenv("DATABASE_URL")
+# --- Database URL ---
+ACTIVE_DB = os.getenv("ACTIVE_DB", "prod")
+
+if ACTIVE_DB == "team":
+    user = os.getenv("TEAM_POSTGRES_USER")
+    password = os.getenv("TEAM_POSTGRES_PASSWORD")
+    db = os.getenv("TEAM_POSTGRES_DB")
+    host = os.getenv("TEAM_POSTGRES_HOST")
+    port = os.getenv("TEAM_POSTGRES_PORT")
+else:
+    user = os.getenv("POSTGRES_USER")
+    password = os.getenv("POSTGRES_PASSWORD")
+    db = os.getenv("POSTGRES_DB")
+    host = os.getenv("POSTGRES_HOST")
+    port = os.getenv("POSTGRES_PORT")
+
+DATABASE_URL = f"postgresql://{user}:{password}@{host}:{port}/{db}"
+
 if not DATABASE_URL:
-    user = os.getenv("POSTGRES_USER", "postgres")
-    password = quote_plus(os.getenv("POSTGRES_PASSWORD", ""))
-    host = os.getenv("POSTGRES_HOST", "db")
-    port = os.getenv("POSTGRES_PORT", "5432")
-    db_name = os.getenv("POSTGRES_DB", "fa25_16proof")
-    DATABASE_URL = f"postgresql+psycopg2://{user}:{password}@{host}:{port}/{db_name}"
+    raise ValueError("Database configuration incomplete in .env file")
+
 
 # --- SQLAlchemy Engine ---
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)

@@ -33,3 +33,5 @@ backend/backend_schema_model_roadmap.txt
 
 # == NPM ==
 node_modules
+
+*.pem

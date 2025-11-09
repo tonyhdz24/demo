@@ -1,0 +1,82 @@
+services:
+  # === BACKEND (production) ===
+  backend:
+    build: ./backend
+    container_name: fa25_16proof-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: >-
+        postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    expose:
+      - "${BACKEND_PORT}"
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port ${BACKEND_PORT}
+    networks:
+      - fa25net
+
+  team:
+    build: ./backend
+    container_name: fa25_16proof-team
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      ENV: team
+      DATABASE_URL: >-
+        postgresql+psycopg2://${TEAM_DB_USER}:${TEAM_DB_PASSWORD}@${TEAM_DB_HOST}:${TEAM_DB_PORT}/${TEAM_DB_NAME}
+    ports:
+      - "${TEAM_BACKEND_PORT}:${TEAM_BACKEND_PORT}"
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port ${TEAM_BACKEND_PORT}
+    networks:
+      - fa25net
+
+  # === FRONTEND ===
+  frontend:
+    build: ./frontend
+    container_name: fa25_16proof-frontend
+    depends_on:
+      - backend
+    expose:
+      - "80"
+    networks:
+      - fa25net
+
+  # === N8N ===
+  n8n:
+    build: ./n8n
+    container_name: fa25_16proof-n8n
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./n8n/data:/home/node/.n8n:Z
+    expose:
+      - "${N8N_PORT}"
+    networks:
+      - fa25net
+
+  # === NGINX ===
+  nginx:
+    image: nginx:stable
+    container_name: fa25_16proof-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - frontend
+      - backend
+      - n8n
+      - team
+    networks:
+      - fa25net
+
+networks:
+  fa25net:
+    driver: bridge
