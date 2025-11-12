@@ -1,8 +1,9 @@
+version: "3.9"
+
 services:
   # === PostgreSQL Database ===
   db:
     image: postgres:16
-    container_name: fa25_16proof-db
     restart: unless-stopped
     env_file:
       - .env
@@ -23,31 +24,27 @@ services:
   # === FastAPI Backend ===
   backend:
     build: ./backend
-    container_name: fa25_16proof-team
     restart: unless-stopped
     env_file:
-      - ./.env
+      - .env        # <— this loads your backend .env values
+    expose:
+      - "8000"
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     command: >
       uvicorn app.main:app --host 0.0.0.0 --port 8000
-    # Optionally mount your backend for hot reloads in development:
-    # volumes:
-    #   - ./backend:/app/backend
 
   # === React Frontend ===
   frontend:
-    build: ./frontend
-    container_name: fa25_16proof-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
     depends_on:
       - backend
     env_file:
-      - ./.env
+      - .env        # <— this loads VITE_API_BASE_URL, etc.
     ports:
       - "${FRONTEND_PORT:-3000}:80"
-    # Optionally mount your frontend for live updates:
-    # volumes:
-    #   - ./frontend:/app/frontend
 
 # === Persistent Data Volume ===
 volumes:
