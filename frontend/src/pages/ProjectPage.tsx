@@ -1,6 +1,8 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useProjects } from '../components/ProjectsList';
+import NotesBox from '../components/Notesbox';
+import ImageUploadBox from '../components/ImageUploadBox';
 
 export default function ProjectPage() {
   const { id } = useParams();
@@ -93,10 +95,15 @@ export default function ProjectPage() {
           {/* Image Preview */}
           <div className="bg-white rounded-lg shadow-md p-6">
             <h2 className="text-lg font-semibold mb-4 text-gray-900">Design Preview</h2>
-            <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden border-2 border-gray-200 flex items-center justify-center">
-              <p className="text-gray-400">Image will appear here once uploaded</p>
-            </div>
+            <ImageUploadBox
+            onImageSelect = {(file) => console.log('Selected:', file)} />
           </div>
+
+          {/* Notes Box */}
+          <NotesBox
+            jobId={projectData.id}
+            initialNotes={ ''} // Add notes data when backend supports it
+            />
 
           {/* Project Details */}
           <div className="bg-white rounded-lg shadow-md p-6">
