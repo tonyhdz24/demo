@@ -5,6 +5,7 @@ import { ProjectsProvider } from "./components/ProjectsList";
 import ProjectPage from "./pages/ProjectPage";
 import Login from "./pages/Login";
 import "./App.css";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/dashboard/new-project" element={<NewProject />} />
         <Route path="/projects/:id" element={<ProjectPage />} />
+        <Route path="/admin" element={<AdminDashboard />} />
       </Routes>
       </ProjectsProvider>
     </BrowserRouter>
