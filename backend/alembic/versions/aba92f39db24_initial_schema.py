@@ -1,8 +1,8 @@
-"""create core tables
+"""initial schema
 
-Revision ID: baa0c9c3b541
+Revision ID: aba92f39db24
 Revises: 
-Create Date: 2025-10-12 14:41:40.819785
+Create Date: 2025-11-16 00:15:45.549695
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'baa0c9c3b541'
+revision: str = 'aba92f39db24'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -28,9 +28,9 @@ def upgrade() -> None:
     sa.Column('hashed_password', sa.String(), nullable=False),
     sa.Column('role', sa.Enum('ADMIN', 'DESIGN', 'FULFILLMENT', 'CLIENT', name='userrole_enum'), nullable=False),
     sa.Column('shopify_customer_id', sa.String(), nullable=True),
-    sa.Column('is_active', sa.Boolean(), nullable=True),
-    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
-    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_users_email'), 'users', ['email'], unique=True)
@@ -80,7 +80,10 @@ def upgrade() -> None:
     sa.Column('id', sa.UUID(), nullable=False),
     sa.Column('job_id', sa.UUID(), nullable=False),
     sa.Column('uploaded_by_id', sa.UUID(), nullable=True),
-    sa.Column('file_url', sa.String(), nullable=False),
+    sa.Column('filename', sa.String(), nullable=False),
+    sa.Column('content_type', sa.String(), nullable=False),
+    sa.Column('file_size', sa.Integer(), nullable=False),
+    sa.Column('data', sa.LargeBinary(), nullable=False),
     sa.Column('version_number', sa.Integer(), nullable=False),
     sa.Column('file_type', sa.Enum('CLIENT_UPLOAD', 'DESIGN_DRAFT', 'FINAL', name='filetype_enum'), nullable=False),
     sa.Column('notes', sa.Text(), nullable=True),
@@ -95,7 +98,7 @@ def upgrade() -> None:
     sa.Column('job_id', sa.UUID(), nullable=False),
     sa.Column('user_id', sa.UUID(), nullable=True),
     sa.Column('order_file_id', sa.UUID(), nullable=True),
-    sa.Column('text', sa.Text(), nullable=False),
+    sa.Column('content', sa.Text(), nullable=False),
     sa.Column('resolved', sa.Boolean(), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
     sa.ForeignKeyConstraint(['job_id'], ['jobs.id'], ondelete='CASCADE'),

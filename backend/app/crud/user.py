@@ -72,3 +72,7 @@ def delete_user(db: Session, user_id: UUID) -> bool:
     db.delete(user)
     db.commit()
     return True
+
+
+def get_user_by_id(db: Session, user_id: UUID):
+    return get_user(db, user_id)

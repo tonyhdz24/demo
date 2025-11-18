@@ -10,23 +10,23 @@ export default function Dashboard() {
   const { addProject } = useProjects();
   const navigate = useNavigate();
 
-  const handleCreateProject = async (newProject: { 
-    title: string; 
-    description: string; 
+  const handleCreateProject = async (newProject: {
+    title: string;
+    description: string;
     company: string;
   }) => {
     // Transform the data to match addProject
     const createdProject = await addProject({
       title: newProject.title,
-      order_number: newProject.title,  
+      order_number: newProject.title,
       description: newProject.description,
       company: newProject.company,
-      locked: false,  
-      updated_at: undefined,  
+      locked: false,
+      updated_at: undefined,
     });
-    
+
     setIsModalOpen(false);
-    
+
     // Navigate to the new project page if creation was successful
     if (createdProject) {
       navigate(`/projects/${createdProject.id}`);

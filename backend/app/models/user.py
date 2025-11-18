@@ -27,11 +27,18 @@ class User(Base):
     role: Mapped[UserRole] = mapped_column(Enum(UserRole, name="userrole_enum"), nullable=False)
     shopify_customer_id: Mapped[str | None] = mapped_column(String, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
     )
+
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), onupdate=func.now()
+        DateTime(timezone=True),
+        server_default=func.now(),   # <<< REQUIRED FIX
+        onupdate=func.now(),
+        nullable=False,
     )
 
     # === Relationships ===
@@ -41,5 +48,6 @@ class User(Base):
     uploaded_files = relationship("OrderFile", back_populates="uploaded_by_user")
     approvals = relationship("Approval", back_populates="approved_by_user")
     audit_logs = relationship("AuditLog", back_populates="performed_by_user")
+
     def __repr__(self) -> str:
         return f"<User {self.email} ({self.role.value})>"

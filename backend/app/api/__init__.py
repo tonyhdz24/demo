@@ -5,12 +5,14 @@ from fastapi import APIRouter
 from . import (
     auth,
     health,
+    notes,
     users,
     jobs,
     comments,
     approval,
     audit_logs,
     order_file,
+    orders,
     webhooks,
 )
 
@@ -25,5 +27,7 @@ router.include_router(jobs.router, prefix="/jobs", tags=["jobs"])
 router.include_router(comments.router, prefix="/comments", tags=["comments"])
 router.include_router(approval.router, prefix="/approvals", tags=["approvals"])
 router.include_router(audit_logs.router, prefix="/audit-logs", tags=["audit logs"])
+router.include_router(notes.router, prefix="/jobs/{job_id}/notes", tags=["notes"])
 router.include_router(order_file.router, prefix="/order-files", tags=["order files"])
+router.include_router(orders.router)
 router.include_router(webhooks.router, prefix="/webhooks", tags=["webhooks"])

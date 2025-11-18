@@ -1,10 +1,6 @@
 import { api } from "./axiosConfig";
 
-// export const authApi = {
-//   ping: async () => (await api.get("/auth/ping")).data,
-// };
-
-// Define interface for login response
+// Response model returned by backend
 interface LoginResponse {
   access_token: string;
   token_type: string;
@@ -16,7 +12,7 @@ interface LoginResponse {
   };
 }
 
-// Define interface for registration data
+// Registration payload (role only allowed if caller is ADMIN)
 interface RegistrationData {
   email: string;
   full_name: string;
@@ -24,88 +20,63 @@ interface RegistrationData {
   role?: string;
 }
 
-// Auth storage keys
+// Storage keys (MUST MATCH fix pack)
 const TOKEN_KEY = "auth_token";
-const USER_DATA_KEY = "user_data";
+const USER_KEY = "auth_user";
 
 export const authApi = {
   ping: async () => (await api.get("/auth/ping")).data,
 
   login: async (email: string, password: string): Promise<LoginResponse> => {
-    try {
-      const response = await api.post<LoginResponse>("/auth/login", {
-        email,
-        password,
-      });
+    const response = await api.post<LoginResponse>("/auth/login", {
+      email,
+      password,
+    });
 
-      const { access_token, user } = response.data;
+    const { access_token, user } = response.data;
 
-      // SECURITY WARNING:
-      // Storing sensitive tokens in localStorage makes them vulnerable to XSS attacks.
-      // Consider using httpOnly cookies for token storage in production environments.
-      // If you must use localStorage, ensure you have strong XSS protections in place.
-      // See: https://owasp.org/www-community/HttpOnly
-      localStorage.setItem(TOKEN_KEY, access_token);
-      localStorage.setItem(USER_DATA_KEY, JSON.stringify(user));
+    localStorage.setItem(TOKEN_KEY, access_token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
 
-      // Set authorization header for future requests
-      api.defaults.headers.common["Authorization"] = `Bearer ${access_token}`;
+    api.defaults.headers.common["Authorization"] = `Bearer ${access_token}`;
 
-      return response.data;
-    } catch (error) {
-      console.error("login failed: ", error);
-      throw error;
-    }
+    return response.data;
   },
-  // Register function - creates a new user account
+
   register: async (registrationData: RegistrationData) => {
-    try {
-      // ? Make sure this matches with backend
-      const response = await api.post("/auth/register", registrationData);
-      return response.data;
-    } catch (error) {
-      console.error("Registration failed:", error);
-      throw error;
-    }
+    // Backend now enforces ADMIN-only role assignment
+    const response = await api.post("/auth/register", registrationData);
+    return response.data;
   },
 
-  // Logout function - clears the token
   logout: () => {
-    // Remove token and user data from localStorage
     localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_DATA_KEY);
-
-    // Remove authorization header
+    localStorage.removeItem(USER_KEY);
     delete api.defaults.headers.common["Authorization"];
   },
 
-  // Check if user is currently authenticated
   isAuthenticated: (): boolean => {
     return !!localStorage.getItem(TOKEN_KEY);
   },
 
-  // Get current user data
-  getCurrentUser: ()=>{
-    const userData = localStorage.getItem(USER_DATA_KEY);
-    if (!userData) return null;
+  getCurrentUser: () => {
+    const raw = localStorage.getItem(USER_KEY);
+    if (!raw) return null;
     try {
-      return JSON.parse(userData);
-    } catch (e) {
-      console.error("Failed to parse user data from localStorage:", e);
+      return JSON.parse(raw);
+    } catch {
       return null;
     }
   },
 
-  // Get the auth token
-  getToken: (): string | null =>{
+  getToken: (): string | null => {
     return localStorage.getItem(TOKEN_KEY);
   },
 
-  // Init auth state from local storage
-  initAuth: ()=>{
+  initAuth: () => {
     const token = localStorage.getItem(TOKEN_KEY);
     if (token) {
-      api.defaults.headers.common['Authorization'] = `Bearer ${token}`
+      api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
     }
-  }
+  },
 };

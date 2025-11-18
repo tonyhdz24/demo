@@ -6,7 +6,7 @@ import "./ProjectsList.css";
 interface Project {
   id: string;
   title: string;
-  order_number: string;        
+  order_number: string;
   description: string;
   company: string;
   locked: boolean;
@@ -19,6 +19,7 @@ interface ProjectsContextType {
   projects: Project[];
   addProject: (project: Omit<Project, 'id' | 'status' | 'created_at'>) => Promise<Project | null>;
   getProjectById: (id: string) => Project | undefined;
+  deleteProject: (id: string) => Promise<void>;        // ← added
   loading: boolean;
   error: string | null;
 }
@@ -39,7 +40,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     try {
       setLoading(true);
       const data = await jobsApi.getAll();
-      
+
       // Transform backend data to frontend format
       const transformedProjects = data.map((job: any) => ({
         id: job.id,
@@ -52,7 +53,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
         status: job.status,
         created_at: job.created_at,
       }));
-      
+
       setProjects(transformedProjects);
       setError(null);
     } catch (err) {
@@ -78,11 +79,11 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       const frontendProject: Project = {
         id: createdProject.id,
         title: createdProject.order_number,
-        order_number: createdProject.order_number, 
-        description: newProject.description || "",  
+        order_number: createdProject.order_number,
+        description: newProject.description || "",
         company: createdProject.company || "",
-        locked: createdProject.locked,  
-        updated_at: createdProject.updated_at,  
+        locked: createdProject.locked,
+        updated_at: createdProject.updated_at,
         status: createdProject.status,
         created_at: createdProject.created_at,
       };
@@ -96,17 +97,28 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const deleteProject = async (id: string): Promise<void> => {     // ← added
+    try {
+      await jobsApi.delete(id);                                    // backend delete
+      setProjects(prev => prev.filter(p => p.id !== id));          // local state update
+    } catch (err) {
+      console.error("Failed to delete project:", err);
+      alert("Failed to delete project");
+    }
+  };
+
   const getProjectById = (id: string) => {
     return projects.find(p => p.id === id);
   };
 
   return (
-    <ProjectsContext.Provider value={{ 
-      projects, 
-      addProject, 
+    <ProjectsContext.Provider value={{
+      projects,
+      addProject,
       getProjectById,
+      deleteProject,        // ← exposed
       loading,
-      error 
+      error
     }}>
       {children}
     </ProjectsContext.Provider>
@@ -144,7 +156,7 @@ export default function ProjectsList() {
   return (
     <div className="projects-list">
       {projects.map((project) => (
-        <button
+        < button
           key={project.id}
           className="project-card"
           onClick={() => navigate(`/projects/${project.id}`)}
@@ -154,7 +166,8 @@ export default function ProjectsList() {
           <p>{project.description}</p>
           <span className={`status ${project.status}`}>{project.status}</span>
         </button>
-      ))}
-    </div>
+      ))
+      }
+    </div >
   );
 }

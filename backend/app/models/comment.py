@@ -25,7 +25,7 @@ class Comment(Base):
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     order_file_id = Column(UUID(as_uuid=True), ForeignKey("order_files.id", ondelete="SET NULL"), nullable=True)
 
-    text = Column(Text, nullable=False)
+    content = Column(Text, nullable=False)
     resolved = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 

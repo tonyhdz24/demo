@@ -1,75 +1,73 @@
 import { useState, useRef, type DragEvent } from 'react';
 
 interface ImageUploadBoxProps {
-    onImageSelect?: (file: File) => void;
+  onImageSelect?: (file: File) => void;
 }
 
 export default function ImageUploadBox({ onImageSelect }: ImageUploadBoxProps) {
-    const [imagePreview, setImagePreview] = useState<string | null> (null);
-    const [isDragging, setIsDragging] = useState(false);
-    const fileInputRef = useRef<HTMLInputElement>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const handleImageSelect = (file: File) => {
-
-        // Check if the file is an image
-        if (!file.type.startsWith('image/')) {
-            alert('Please upload an image file.');
-            return;
-        }
-
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            setImagePreview(reader.result as string);
-        };
-        reader.readAsDataURL(file);
-
-        if (onImageSelect) {
-            onImageSelect(file);
-        }
-
-        console.log('Image selected:', file.name, file.size, 'bytes');
-    };
-
-    const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
-        e.preventDefault();
-        setIsDragging(true);
-    };
-
-    const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
-        e.preventDefault();
-        setIsDragging(false);
+  const handleImageSelect = (file: File) => {
+    // Validate
+    if (!file.type.startsWith("image/")) {
+      alert("Please upload an image file.");
+      return;
     }
 
-    const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-        e.preventDefault();
-        setIsDragging(false);
+    // Local preview only
+    setImagePreview(URL.createObjectURL(file));
 
-        const files = e.dataTransfer.files;
-        if (files && files.length > 0) {
-            handleImageSelect(files[0]);
-        }
-    };
+    // Pass raw File up to parent
+    if (onImageSelect) {
+      onImageSelect(file);
+    }
 
-    const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (files && files.length > 0) {
-            handleImageSelect(files[0]);
-        }
-    };
+    console.log("Image selected:", file.name, file.size, "bytes");
+  };
 
-    const handleClick = () => {
-        fileInputRef.current?.click();
-    };
 
-    const handleRemoveImage = () => {
-        setImagePreview(null);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
-        console.log('Image removed');
-    };
+  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
 
-     return (
+  const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+  }
+
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+      handleImageSelect(files[0]);
+    }
+  };
+
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      handleImageSelect(files[0]);
+    }
+  };
+
+  const handleClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleRemoveImage = () => {
+    setImagePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    console.log('Image removed');
+  };
+
+  return (
     <div>
       <input
         ref={fileInputRef}
@@ -114,25 +112,25 @@ export default function ImageUploadBox({ onImageSelect }: ImageUploadBoxProps) {
                 d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
               />
             </svg>
-            <p style={{ 
-              marginTop: '1rem', 
-              fontSize: '0.875rem', 
+            <p style={{
+              marginTop: '1rem',
+              fontSize: '0.875rem',
               fontWeight: '500',
               color: '#374151'
             }}>
               {isDragging ? 'Drop image here' : 'Drag and drop an image'}
             </p>
-            <p style={{ 
-              marginTop: '0.25rem', 
-              fontSize: '0.75rem', 
-              color: '#6b7280' 
+            <p style={{
+              marginTop: '0.25rem',
+              fontSize: '0.75rem',
+              color: '#6b7280'
             }}>
               or click to browse
             </p>
-            <p style={{ 
-              marginTop: '0.5rem', 
-              fontSize: '0.625rem', 
-              color: '#9ca3af' 
+            <p style={{
+              marginTop: '0.5rem',
+              fontSize: '0.625rem',
+              color: '#9ca3af'
             }}>
               PNG, JPG, GIF up to 10MB
             </p>
@@ -153,7 +151,7 @@ export default function ImageUploadBox({ onImageSelect }: ImageUploadBoxProps) {
               border: '2px solid #e5e7eb'
             }}
           />
-          
+
           {/* Image Actions */}
           <div style={{
             position: 'absolute',
@@ -198,7 +196,7 @@ export default function ImageUploadBox({ onImageSelect }: ImageUploadBoxProps) {
       )}
     </div>
   );
-    
 
-    
+
+
 }

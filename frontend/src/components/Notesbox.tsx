@@ -1,139 +1,75 @@
-import { useState, useEffect } from 'react';
-import { jobsApi } from '../services/jobsApi';
+import { useState } from 'react';
 
 interface NotesBoxProps {
-  jobId: string;
-  initialNotes?: string;
-  onNotesUpdate?: (notes: string) => void;
+  notes: Array<{
+    id: string;
+    text: string;
+    author: string;
+    created_at: string;
+  }>;
+  onAddNote: (text: string) => Promise<void>;
+  onDeleteNote: (id: string) => Promise<void>;
 }
 
-export default function NotesBox({ jobId, initialNotes = '', onNotesUpdate }: NotesBoxProps) {
-  const [notes, setNotes] = useState(initialNotes);
+export default function NotesBox({ notes, onAddNote, onDeleteNote }: NotesBoxProps) {
+  const [value, setValue] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [lastSaved, setLastSaved] = useState<Date | null>(null);
-  const [hasChanges, setHasChanges] = useState(false);
 
-  useEffect(() => {
-    setNotes(initialNotes);
-  }, [initialNotes]);
+  const handleAdd = async () => {
+    if (!value.trim()) return;
 
-  const handleSave = async () => {
-    try {
-      setIsSaving(true);
-      
-      await jobsApi.update(jobId, {
-        // notes: notes, need to update backend for a notes section
-      });
-
-      setLastSaved(new Date());
-      setHasChanges(false);
-      
-      if (onNotesUpdate) {
-        onNotesUpdate(notes);
-      }
-    } catch (error) {
-      console.error('Failed to save notes:', error);
-      alert('Failed to save notes. Please try again.');
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleChange = (value: string) => {
-    setNotes(value);
-    setHasChanges(true);
+    setIsSaving(true);
+    await onAddNote(value.trim());
+    setValue("");
+    setIsSaving(false);
   };
 
   return (
-    <div style={{
-      backgroundColor: 'white',
-      borderRadius: '8px',
-      boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-      padding: '1.5rem',
-    }}>
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: '1rem'
-      }}>
-        <div>
-          <h2 style={{ 
-            fontSize: '1.125rem', 
-            fontWeight: '600',
-            color: '#1f2937',
-            margin: 0
-          }}>
-            Internal Notes
-          </h2>
-          <p style={{ 
-            fontSize: '0.75rem', 
-            color: '#6b7280',
-            margin: '0.25rem 0 0 0'
-          }}>
-            Only visible to shop employees
-          </p>
-        </div>
-        
-        {lastSaved && (
-          <span style={{ 
-            fontSize: '0.75rem', 
-            color: '#10b981' 
-          }}>
-            ✓ Saved {lastSaved.toLocaleTimeString()}
-          </span>
+    <div className="bg-white rounded-lg shadow-md p-6">
+      <h2 className="text-lg font-semibold text-gray-900 mb-2">Internal Notes</h2>
+      <p className="text-gray-500 text-sm mb-4">Only visible to shop employees</p>
+
+      {/* Note List */}
+      <div className="space-y-3 max-h-64 overflow-y-auto mb-4">
+        {notes.length === 0 ? (
+          <p className="text-gray-500 text-sm italic">No notes yet</p>
+        ) : (
+          notes.map((n) => (
+            <div key={n.id} className="p-3 rounded bg-gray-50 border relative">
+
+              {/* DELETE BUTTON */}
+              <button
+                onClick={() => onDeleteNote(n.id)}
+                className="absolute top-2 right-2 text-red-500 text-xs hover:underline"
+              >
+                delete
+              </button>
+
+              <p className="text-sm text-gray-800 whitespace-pre-line">{n.text}</p>
+              <div className="text-xs text-gray-500 mt-1">
+                {n.author || "Unknown"} — {new Date(n.created_at).toLocaleString()}
+              </div>
+            </div>
+          ))
         )}
       </div>
 
+      {/* Entry Box */}
       <textarea
-        value={notes}
-        onChange={(e) => handleChange(e.target.value)}
-        placeholder="Add notes about this project (materials needed, special instructions, etc.)..."
-        style={{
-          width: '100%',
-          minHeight: '150px',
-          padding: '0.75rem',
-          border: '1px solid #d1d5db',
-          borderRadius: '6px',
-          fontSize: '0.875rem',
-          resize: 'vertical',
-          fontFamily: 'inherit',
-          lineHeight: '1.5'
-        }}
-        disabled={isSaving}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="Add a new note…"
+        rows={3}
+        className="w-full border border-gray-300 rounded-lg p-2 resize-none focus:ring-2 focus:ring-yellow-500"
       />
 
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginTop: '0.75rem'
-      }}>
-        <span style={{ 
-          fontSize: '0.75rem', 
-          color: hasChanges ? '#f59e0b' : '#6b7280' 
-        }}>
-          {hasChanges ? '⚠️ Unsaved changes' : ''}
-        </span>
-        
-        <button
-          onClick={handleSave}
-          disabled={!hasChanges || isSaving}
-          style={{
-            padding: '0.5rem 1.5rem',
-            backgroundColor: hasChanges && !isSaving ? '#3b82f6' : '#9ca3af',
-            color: 'white',
-            border: 'none',
-            borderRadius: '6px',
-            fontSize: '0.875rem',
-            fontWeight: '500',
-            cursor: hasChanges && !isSaving ? 'pointer' : 'not-allowed',
-            transition: 'background-color 0.2s'
-          }}
-        >
-          {isSaving ? 'Saving...' : 'Save Notes'}
-        </button>
-      </div>
+      <button
+        className="mt-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:bg-gray-400"
+        onClick={handleAdd}
+        disabled={isSaving || !value.trim()}
+      >
+        {isSaving ? "Saving…" : "Add Note"}
+      </button>
     </div>
   );
 }

@@ -10,6 +10,7 @@ from sqlalchemy import (
     ForeignKey,
     DateTime,
     Text,
+    LargeBinary,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -28,10 +29,16 @@ class OrderFile(Base):
     __tablename__ = "order_files"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
+
     job_id = Column(UUID(as_uuid=True), ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False)
     uploaded_by_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
 
-    file_url = Column(String, nullable=False)
+    # --- new binary storage fields ---
+    filename = Column(String, nullable=False)              # original file name
+    content_type = Column(String, nullable=False)          # MIME
+    file_size = Column(Integer, nullable=False)            # bytes
+    data = Column(LargeBinary, nullable=False)             # actual file bytes
+
     version_number = Column(Integer, nullable=False, default=1)
 
     file_type = Column(

@@ -41,8 +41,12 @@ class Job(Base):
 
     company = Column(String, nullable=True)
 
-    created_by_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
-    assigned_to_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
+    created_by_id = Column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    assigned_to_id = Column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -55,9 +59,14 @@ class Job(Base):
         "User", back_populates="assigned_jobs", foreign_keys=[assigned_to_id]
     )
 
-    files = relationship("OrderFile", back_populates="job", cascade="all, delete-orphan")
-    comments = relationship("Comment", back_populates="job", cascade="all, delete-orphan")
+    files = relationship(
+        "OrderFile", back_populates="job", cascade="all, delete-orphan"
+    )
+    comments = relationship(
+        "Comment", back_populates="job", cascade="all, delete-orphan"
+    )
     approval = relationship("Approval", back_populates="job", uselist=False)
+    notes = relationship("Note", back_populates="job", cascade="all, delete-orphan")
 
     def __repr__(self):
         return (

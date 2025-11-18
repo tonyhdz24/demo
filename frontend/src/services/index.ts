@@ -6,4 +6,5 @@ export * from './approvalsApi';
 export * from './auditLogsApi';
 export * from './orderFilesApi';
 export * from './webhooksApi';
+export * from './notesApi';
 export { api } from './axiosConfig';
