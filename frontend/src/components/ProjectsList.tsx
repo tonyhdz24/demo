@@ -26,12 +26,15 @@ interface ProjectsContextType {
 
 const ProjectsContext = createContext<ProjectsContextType | undefined>(undefined);
 
+// ======================================================
+// PROVIDER
+// ======================================================
 export function ProjectsProvider({ children }: { children: ReactNode }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch projects from backend 
+  // Load projects on mount
   useEffect(() => {
     fetchProjects();
   }, []);
@@ -57,14 +60,19 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       setProjects(transformedProjects);
       setError(null);
     } catch (err) {
-      console.error('Failed to fetch projects:', err);
-      setError('Failed to load projects');
+      console.error("Failed to fetch projects:", err);
+      setError("Failed to load projects");
     } finally {
       setLoading(false);
     }
   };
 
-  const addProject = async (newProject: Omit<Project, 'id' | 'status' | 'created_at'>): Promise<Project | null> => {
+  // ======================================================
+  // ADD PROJECT
+  // ======================================================
+  const addProject = async (
+    newProject: Omit<Project, "id" | "status" | "created_at">
+  ): Promise<Project | null> => {
     try {
       const createdProject = await jobsApi.create({
         order_number: newProject.title,
@@ -75,7 +83,6 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
         assigned_to: null,
       });
 
-      // Transform backend response to match Project interface
       const frontendProject: Project = {
         id: createdProject.id,
         title: createdProject.order_number,
@@ -91,8 +98,8 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       setProjects([frontendProject, ...projects]);
       return frontendProject;
     } catch (err) {
-      console.error('Failed to create project:', err);
-      alert('Failed to create project');
+      console.error("Failed to create project:", err);
+      alert("Failed to create project");
       return null;
     }
   };
@@ -108,7 +115,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   };
 
   const getProjectById = (id: string) => {
-    return projects.find(p => p.id === id);
+    return projects.find((p) => p.id === id);
   };
 
   return (
@@ -125,14 +132,18 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Hook to use context
 export function useProjects() {
   const context = useContext(ProjectsContext);
   if (!context) {
-    throw new Error('useProjects must be used within a ProjectsProvider');
+    throw new Error("useProjects must be used within a ProjectsProvider");
   }
   return context;
 }
 
+// ======================================================
+// DEFAULT PROJECT LIST UI
+// ======================================================
 export default function ProjectsList() {
   const navigate = useNavigate();
   const { projects, loading, error } = useProjects();
