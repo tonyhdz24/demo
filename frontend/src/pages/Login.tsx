@@ -62,18 +62,22 @@ export default function Login() {
 
     setLoading(true);
     try {
+      // ONE login call
       await authApi.login(formData.email, formData.password);
 
+      // clear form
+      setFormData({ email: "", password: "" });
       setLoading(false);
-      setFormData({
-        email: "",
-        password: "",
-      });
+
+      // redirect AFTER successful login
+      window.location.href = "/dashboard";
+
     } catch (err) {
       setLoading(false);
       setErrors({ email: "Invalid login" });
     }
   };
+
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>): void => {
     if (e.key === "Enter") {
@@ -125,9 +129,8 @@ export default function Login() {
                   value={formData.email}
                   onChange={handleChange}
                   onKeyPress={handleKeyPress}
-                  className={`w-full pl-10 pr-4 py-3 bg-white border ${
-                    errors.email ? "border-red-500" : "border-gray-300"
-                  } rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-all`}
+                  className={`w-full pl-10 pr-4 py-3 bg-white border ${errors.email ? "border-red-500" : "border-gray-300"
+                    } rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-all`}
                   placeholder="you@example.com"
                   aria-label="Email Address"
                   aria-invalid={!!errors.email}
@@ -156,9 +159,8 @@ export default function Login() {
                   value={formData.password}
                   onChange={handleChange}
                   onKeyPress={handleKeyPress}
-                  className={`w-full pl-10 pr-12 py-3 bg-white border ${
-                    errors.password ? "border-red-500" : "border-gray-300"
-                  } rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-all`}
+                  className={`w-full pl-10 pr-12 py-3 bg-white border ${errors.password ? "border-red-500" : "border-gray-300"
+                    } rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-all`}
                   placeholder="••••••••"
                   aria-label="Password"
                   aria-invalid={!!errors.password}

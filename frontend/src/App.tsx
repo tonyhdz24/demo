@@ -6,41 +6,46 @@ import ProjectPage from "./pages/ProjectPage";
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 import "./App.css";
-import AdminDashboard from "./pages/AdminDashboard";
 
 // ===================================
 // TEMPORARY AUTH BYPASS FOR DEVELOPMENT
 // ===================================
 if (import.meta.env.DEV) {
-  if (!localStorage.getItem("token")) {
-    localStorage.setItem("token", "dev-token");
+  if (!localStorage.getItem("auth_token")) {
+    localStorage.setItem("auth_token", "dev-token");
   }
-  if (!localStorage.getItem("role")) {
-    localStorage.setItem("role", "employee"); // or "admin"
+  if (!localStorage.getItem("auth_user")) {
+    localStorage.setItem(
+      "auth_user",
+      JSON.stringify({
+        id: "dev",
+        email: "dev@example.com",
+        full_name: "Dev User",
+        role: "employee",
+      })
+    );
   }
 }
 
-// =========================
-// AUTH PROTECTED ROUTE
-// =========================
+
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("auth_token");
   if (!token) return <Navigate to="/login" replace />;
   return children;
 }
 
-// =========================
-// ADMIN-ONLY ROUTE
-// =========================
 function AdminRoute({ children }: { children: React.ReactNode }) {
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
+  const token = localStorage.getItem("auth_token");
+
+  const raw = localStorage.getItem("auth_user");
+  const user = raw ? JSON.parse(raw) : null;
 
   if (!token) return <Navigate to="/login" replace />;
-  if (role !== "admin") return <Navigate to="/dashboard" replace />;
+  if (!user || user.role !== "admin") return <Navigate to="/dashboard" replace />;
 
   return children;
 }
+
 
 // =========================
 // LOGOUT BUTTON COMPONENT
@@ -49,8 +54,9 @@ function LogoutButton() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
+    localStorage.removeItem("auth_token");
+    localStorage.removeItem("auth_user");
+
     navigate("/login", { replace: true });
   };
 
@@ -68,7 +74,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ProjectsProvider>
-        
+
         {/* SIMPLE TOP NAV – ONLY LOGOUT */}
         <div className="site-nav">
           <LogoutButton />

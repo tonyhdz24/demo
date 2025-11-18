@@ -1,21 +1,22 @@
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Header
 from sqlalchemy.orm import Session
+import os
 
 from app.database import get_db
 from app.schemas.auth import LoginRequest, LoginResponse, UserInfo
 from app.crud.user import get_user_by_email
-from app.core.security import verify_password
+from app.core.security import verify_password, get_password_hash
 from app.core.auth import create_access_token
-import os
-from fastapi import Header
 from app.models.user import User, UserRole
-from app.core.security import get_password_hash
 
 
 router = APIRouter(tags=["Auth"])
 
 
+# -------------------------------------------------------------------
+# LOGIN
+# -------------------------------------------------------------------
 @router.post("/login", response_model=LoginResponse)
 def login(login_data: LoginRequest, db: Session = Depends(get_db)):
     """Authenticate user and return JWT token."""
@@ -34,7 +35,7 @@ def login(login_data: LoginRequest, db: Session = Depends(get_db)):
             detail="User account is inactive",
         )
 
-    # JWT must contain {"sub": user.id}
+    # JWT MUST contain {"sub": <user.id>}
     token = create_access_token({"sub": str(user.id)})
 
     user_info = UserInfo(
@@ -51,11 +52,17 @@ def login(login_data: LoginRequest, db: Session = Depends(get_db)):
     )
 
 
+# -------------------------------------------------------------------
+# HEALTH CHECK
+# -------------------------------------------------------------------
 @router.get("/ping")
 def ping():
     return {"auth": "ok"}
 
 
+# -------------------------------------------------------------------
+# ADMIN CREATION ENDPOINT (SECRET-PROTECTED)
+# -------------------------------------------------------------------
 ADMIN_CREATION_SECRET = os.getenv("ADMIN_CREATION_SECRET")
 
 
@@ -76,7 +83,6 @@ def create_admin(
         raise HTTPException(status_code=400, detail="User already exists")
 
     hashed = get_password_hash(password)
-
     now = datetime.now(timezone.utc)
 
     user = User(
@@ -92,6 +98,7 @@ def create_admin(
     db.add(user)
     db.commit()
     db.refresh(user)
+
     return {
         "id": str(user.id),
         "email": user.email,
