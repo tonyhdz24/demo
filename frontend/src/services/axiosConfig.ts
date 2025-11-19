@@ -1,14 +1,24 @@
-import axios from 'axios';
+import axios from "axios";
 
-// Use the environment variable or fall back to a safe default
 const API_BASE_URL =
-  (import.meta.env?.VITE_API_BASE_URL?.trim?.() || 'http://localhost:8000');
-
-console.log('🚀 Using API Base URL:', API_BASE_URL);
+  (import.meta.env?.VITE_API_BASE_URL?.trim?.() || "http://localhost:8000");
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
-  headers: { 'Content-Type': 'application/json' },
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("auth_token");
+
+  if (token) {
+    config.headers?.set("Authorization", `Bearer ${token}`);
+  }
+
+  if (!config.headers?.get("Content-Type")) {
+    config.headers?.set("Content-Type", "application/json");
+  }
+
+  return config;
 });
 
 export default api;

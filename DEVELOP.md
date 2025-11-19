@@ -159,3 +159,10 @@ docker compose logs -f backend
 - All **Alembic upgrades for production** must be run by Sterling on AWS.  
 - Developers should only run local migrations if testing schema changes.  
 - Remote systems (n8n, AWS RDS, production backends) are **not part of local testing**.
+
+## Admin Creation
+
+```bash
+curl -X POST "http://localhost:8000/auth/create-admin?email=YOUR_EMAIL&full_name=YOUR_NAME&password=YOUR_PASSWORD" \
+  -H "secret: YOUR_ADMIN_CREATION_SECRET"
+```
