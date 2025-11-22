@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useProjects } from '../components/ProjectsList';
 import NotesBox from '../components/Notesbox';
 import ImageUploadBox from '../components/ImageUploadBox';
-import { orderFilesApi, notesApi, commentsApi } from '../services';
+import { orderFilesApi, notesApi, commentsApi } from '../services'; ``
 
 export default function ProjectPage() {
   const { id } = useParams();
@@ -17,11 +17,11 @@ export default function ProjectPage() {
     id: string;
     job_id: string;
     user_id: string | null;
-    order_file_id?: string | null;   
+    order_file_id?: string | null;
     content: string;
-    resolved: boolean;               
+    resolved: boolean;
     created_at: string;
-    author_name: string | null;      
+    author_name: string | null;
   };
 
 
@@ -129,6 +129,8 @@ export default function ProjectPage() {
           </button>
 
           <div className="flex gap-3">
+
+            {/* Customer Portal Link Button */}
             <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
               Share Link
             </button>

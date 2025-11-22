@@ -5,6 +5,7 @@ import { ProjectsProvider } from "./components/ProjectsList";
 import ProjectPage from "./pages/ProjectPage";
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
+import CustomerProofPage from "./pages/CustomerProofPage";
 import "./App.css";
 
 
@@ -66,6 +67,9 @@ export default function App() {
 
           {/* Public login page */}
           <Route path="/login" element={<Login />} />
+
+          {/* Customer proof page not protected  */}
+          <Route path="/customer-proof/:id" element={<CustomerProofPage />} />
 
           {/* Dashboard (protected) */}
           <Route
