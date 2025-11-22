@@ -7,15 +7,23 @@ export const api = axios.create({
   baseURL: API_BASE_URL,
 });
 
+// Axios v1 requires using mutation, not reassignment
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("auth_token");
 
-  if (token) {
-    config.headers?.set("Authorization", `Bearer ${token}`);
+  // Make sure config.headers exists AND is AxiosHeaders
+  if (!config.headers) {
+    config.headers = new axios.AxiosHeaders();
   }
 
-  if (!config.headers?.get("Content-Type")) {
-    config.headers?.set("Content-Type", "application/json");
+  // Add token if exists
+  if (token) {
+    config.headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  // Ensure content type
+  if (!config.headers.has("Content-Type")) {
+    config.headers.set("Content-Type", "application/json");
   }
 
   return config;

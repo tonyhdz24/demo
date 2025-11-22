@@ -20,7 +20,6 @@ interface RegistrationData {
   role?: string;
 }
 
-// Storage keys (MUST MATCH fix pack)
 const TOKEN_KEY = "auth_token";
 const USER_KEY = "auth_user";
 
@@ -44,9 +43,24 @@ export const authApi = {
   },
 
   register: async (registrationData: RegistrationData) => {
-    // Backend now enforces ADMIN-only role assignment
     const response = await api.post("/auth/register", registrationData);
     return response.data;
+  },
+
+  // ⭐ NEW FUNCTION — ADMIN CREATE USER ⭐
+  createUser: async (data: {
+    full_name: string;
+    email: string;
+    password: string;
+    role: string;
+  }) => {
+    const response = await api.post("/auth/create-user", data);
+    return response.data;
+  },
+
+  // ⭐ ADD THIS - Get All Users ⭐
+  getAllUsers: async () => {
+    return api.get("/auth/users");
   },
 
   logout: () => {
@@ -67,6 +81,11 @@ export const authApi = {
     } catch {
       return null;
     }
+  },
+  deactivateUser(email: string) {
+    return api.post("/auth/deactivate-user", null, {
+      params: { email },
+    });
   },
 
   getToken: (): string | null => {

@@ -7,26 +7,6 @@ import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 import "./App.css";
 
-// ===================================
-// TEMPORARY AUTH BYPASS FOR DEVELOPMENT
-// ===================================
-if (import.meta.env.DEV) {
-  if (!localStorage.getItem("auth_token")) {
-    localStorage.setItem("auth_token", "dev-token");
-  }
-  if (!localStorage.getItem("auth_user")) {
-    localStorage.setItem(
-      "auth_user",
-      JSON.stringify({
-        id: "dev",
-        email: "dev@example.com",
-        full_name: "Dev User",
-        role: "employee",
-      })
-    );
-  }
-}
-
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const token = localStorage.getItem("auth_token");
@@ -116,6 +96,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+
 
           {/* Admin page */}
           <Route

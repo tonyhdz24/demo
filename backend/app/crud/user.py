@@ -18,17 +18,21 @@ def create_user(db: Session, user_data: UserCreate) -> User:
         )
 
     hashed_pw = get_password_hash(user_data.password)
+
     user = User(
-        email=user_data.email,
+        email=user_data.email.lower(),
         full_name=user_data.full_name,
         hashed_password=hashed_pw,
-        role=user_data.role or UserRole.CLIENT,
+        role=user_data.role,   # ← correct, no fallback
         shopify_customer_id=user_data.shopify_customer_id,
+        is_active=True,
     )
+
     db.add(user)
     db.commit()
     db.refresh(user)
     return user
+
 
 
 # --- Read ---

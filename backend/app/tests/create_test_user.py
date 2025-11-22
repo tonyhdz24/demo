@@ -5,7 +5,7 @@ Seed script to create a test user in the database.
 Test credentials:
 - Email: test@example.com
 - Password: testpassword123
-- Role: ADMIN
+- Role: admin
 """
 
 import sys
@@ -41,7 +41,7 @@ def create_test_user():
             email="test@example.com",
             full_name="Test User",
             hashed_password=get_password_hash("testpassword123"),
-            role=UserRole.ADMIN,
+            role=UserRole.admin,
             is_active=True,
         )
         
